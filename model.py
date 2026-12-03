@@ -76,6 +76,9 @@ class MuliHeadedMaskedSelfAttention(nn.Module):
         v = torch.einsum('btc,chd->bhtd', x, self.V)
 
         # scaled dot prod step 1 [ q @ kT / d_k**.5 ] - 3.2.1 page 4
+        # NOTE: the paper divides by sqrt(d_k) (3.2.1); this line multiplies by it by mistake.
+        # I noticed this mistake after training, so it must remain as changing it would break the weights.
+        # A fresh training run should use * self.d_k**-0.5
         w = torch.einsum('bhtd,bhzd->bhtz', q, k) * self.d_k**0.5
 
         # masking - 3.2.3 page 5
